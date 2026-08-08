@@ -1,83 +1,103 @@
 package com.gestor.servicio;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
+import com.gestor.modelo.Estado;
+import com.gestor.modelo.Prioridad;
 import com.gestor.modelo.Tarea;
 import com.gestor.modelo.Usuario;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
+/**
+ * Contiene toda la logica del gestor: guardar tareas y usuarios,
+ * crearlos, asignarlos, cambiar estados y filtrar.
+ */
 public class GestorTareas {
 
-    // Almacenamiento en memoria usando un HashMap para búsquedas ultra rápidas
-    private Map<Integer, Tarea> tareas;
+    private final List<Tarea> tareas = new ArrayList<>();
+    private final List<Usuario> usuarios = new ArrayList<>();
+    private int siguienteIdTarea = 1;
+    private int siguienteIdUsuario = 1;
 
-    // Constructor que inicializa el mapa para evitar NullPointerException
-    public GestorTareas() {
-        this.tareas = new HashMap<>();
+    public Usuario crearUsuario(String nombre) {
+        Usuario usuario = new Usuario(siguienteIdUsuario, nombre);
+        siguienteIdUsuario++;
+        usuarios.add(usuario);
+        return usuario;
     }
 
-    /**
-     * Crea una nueva tarea. Por defecto, su estado inicial es "Pendiente".
-     */
-    public void crearTarea(int id, String descripcion, String prioridad, Usuario usuarioAsignado) {
-        if (tareas.containsKey(id)) {
-            throw new IllegalArgumentException("Ya existe una tarea con el ID: " + id);
-        }
-        if (descripcion == null || descripcion.trim().isEmpty()) {
-            throw new IllegalArgumentException("La descripción de la tarea no puede estar vacía.");
-        }
-        
-        // El estado inicial siempre será "Pendiente" al crearla
-        Tarea nuevaTarea = new Tarea(id, descripcion, prioridad, "Pendiente", usuarioAsignado);
-        tareas.put(id, nuevaTarea);
+    public List<Usuario> getUsuarios() {
+        return usuarios;
     }
 
-    /**
-     * Asigna un usuario a una tarea existente.
-     */
-    public void asignarTarea(int idTarea, Usuario nuevoUsuario) {
-        Tarea tarea = tareas.get(idTarea);
+    public Usuario buscarUsuarioPorId(int id) {
+        for (Usuario u : usuarios) {
+            if (u.getId() == id) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    public Tarea crearTarea(String titulo, String descripcion, Prioridad prioridad) {
+        Tarea tarea = new Tarea(siguienteIdTarea, titulo, descripcion, prioridad);
+        siguienteIdTarea++;
+        tareas.add(tarea);
+        return tarea;
+    }
+
+    public List<Tarea> getTareas() {
+        return tareas;
+    }
+
+    public Tarea buscarTareaPorId(int id) {
+        for (Tarea t : tareas) {
+            if (t.getId() == id) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    public boolean asignarTarea(int idTarea, int idUsuario) {
+        Tarea tarea = buscarTareaPorId(idTarea);
+        Usuario usuario = buscarUsuarioPorId(idUsuario);
+        if (tarea == null || usuario == null) {
+            return false;
+        }
+        tarea.setAsignado(usuario);
+        return true;
+    }
+
+    public boolean cambiarEstado(int idTarea, Estado nuevoEstado) {
+        Tarea tarea = buscarTareaPorId(idTarea);
         if (tarea == null) {
-            throw new IllegalArgumentException("No se encontró ninguna tarea con el ID: " + idTarea);
-        }
-        tarea.setUsuarioAsignado(nuevoUsuario);
-    }
-
-    /**
-     * Cambia el estado de una tarea (Pendiente, En Progreso, Completada).
-     */
-    public void cambiarEstado(int idTarea, String nuevoEstado) {
-        Tarea tarea = tareas.get(idTarea);
-        if (tarea == null) {
-            throw new IllegalArgumentException("No se encontró ninguna tarea con el ID: " + idTarea);
-        }
-        if (nuevoEstado == null || nuevoEstado.trim().isEmpty()) {
-            throw new IllegalArgumentException("El nuevo estado no puede ser nulo o vacío.");
+            return false;
         }
         tarea.setEstado(nuevoEstado);
+        return true;
     }
 
-    /**
-     * Filtra y lista tareas por su estado usando flujos (Streams).
-     */
-    public List<Tarea> listarTareasPorEstado(String estado) {
-        if (estado == null) {
-            return new ArrayList<>();
+    public List<Tarea> tareasDeUsuarioPorPrioridad(int idUsuario) {
+        List<Tarea> resultado = new ArrayList<>();
+        for (Tarea t : tareas) {
+            if (t.getAsignado() != null && t.getAsignado().getId() == idUsuario) {
+                resultado.add(t);
+            }
         }
-        return tareas.values().stream()
-                .filter(t -> t.getEstado().equalsIgnoreCase(estado))
-                .collect(Collectors.toList());
+        resultado.sort(Comparator.comparingInt(
+                (Tarea t) -> t.getPrioridad().getNivel()).reversed());
+        return resultado;
     }
 
-    /**
-     * Retorna todas las tareas registradas (útil para la visualización global).
-     */
-    public List<Tarea> obtenerTodasLasTareas() {
-        return new ArrayList<>(tareas.values());
+    public List<Tarea> tareasPorEstado(Estado estado) {
+        List<Tarea> resultado = new ArrayList<>();
+        for (Tarea t : tareas) {
+            if (t.getEstado() == estado) {
+                resultado.add(t);
+            }
+        }
+        return resultado;
     }
-    
 }
