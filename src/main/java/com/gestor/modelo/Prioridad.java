@@ -1,4 +1,4 @@
-﻿package com.gestor.modelo;
+package com.gestor.modelo;
 
 /**
  * Niveles de prioridad de una tarea.
