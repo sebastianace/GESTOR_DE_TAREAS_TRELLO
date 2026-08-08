@@ -1,4 +1,4 @@
-﻿package com.gestor.modelo;
+package com.gestor.modelo;
 
 /**
  * Estados posibles de una tarea, como las columnas de un tablero Trello.

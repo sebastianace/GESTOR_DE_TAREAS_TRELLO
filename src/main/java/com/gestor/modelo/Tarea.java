@@ -1,26 +1,37 @@
 package com.gestor.modelo;
 
+/**
+ * Representa una tarea del gestor. Tiene una prioridad, un estado y,
+ * opcionalmente, un usuario asignado.
+ */
 public class Tarea {
-    private int id;
-    private String descripcion;
-    private String prioridad;
-    private String estado;
-    private Usuario usuarioAsignado;
 
-    public Tarea(int id, String descripcion, String prioridad, String estado, Usuario usuarioAsignado) {
+    private int id;
+    private String titulo;
+    private String descripcion;
+    private Prioridad prioridad;
+    private Estado estado;
+    private Usuario asignado;
+
+    public Tarea(int id, String titulo, String descripcion, Prioridad prioridad) {
         this.id = id;
+        this.titulo = titulo;
         this.descripcion = descripcion;
         this.prioridad = prioridad;
-        this.estado = estado;
-        this.usuarioAsignado = usuarioAsignado;
+        this.estado = Estado.POR_REALIZAR;
+        this.asignado = null;
     }
 
     public int getId() {
         return id;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
     }
 
     public String getDescripcion() {
@@ -31,29 +42,39 @@ public class Tarea {
         this.descripcion = descripcion;
     }
 
-    public String getPrioridad() {
+    public Prioridad getPrioridad() {
         return prioridad;
     }
 
-    public void setPrioridad(String prioridad) {
+    public void setPrioridad(Prioridad prioridad) {
         this.prioridad = prioridad;
     }
 
-    public String getEstado() {
+    public Estado getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(Estado estado) {
         this.estado = estado;
     }
 
-    public Usuario getUsuarioAsignado() {
-        return usuarioAsignado;
+    public Usuario getAsignado() {
+        return asignado;
     }
 
-    public void setUsuarioAsignado(Usuario usuarioAsignado) {
-        this.usuarioAsignado = usuarioAsignado;
+    public void setAsignado(Usuario asignado) {
+        this.asignado = asignado;
     }
 
-    
+    public String nombreAsignado() {
+        return (asignado == null) ? "Sin asignar" : asignado.getNombre();
+    }
+
+    @Override
+    public String toString() {
+        return "[#" + id + "] " + titulo
+                + " | Prioridad: " + prioridad
+                + " | Estado: " + estado.getEtiqueta()
+                + " | Asignado a: " + nombreAsignado();
+    }
 }
