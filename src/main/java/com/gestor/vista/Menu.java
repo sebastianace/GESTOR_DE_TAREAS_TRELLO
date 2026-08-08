@@ -1,4 +1,4 @@
-﻿package com.gestor.vista;
+package com.gestor.vista;
 
 import com.gestor.modelo.Estado;
 import com.gestor.modelo.Prioridad;
